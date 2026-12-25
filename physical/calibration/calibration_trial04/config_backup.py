@@ -1,0 +1,27 @@
+# All dimensions in metres
+
+GROUND_MARKERS = {
+    1: (0.039, 0.031),
+    2: (0.520, 0.033),
+    3: (0.032, 0.788),
+    4: (0.527, 0.827),
+}
+
+BOARD_WIDTH = 0.565
+BOARD_LENGTH = 0.860
+
+GROUND_MARKER_SIZE = 0.050
+ROBOT_MARKER_SIZE = 0.100
+
+CAMERA_HEIGHT = 0.655
+ROBOT_MARKER_HEIGHT = 0.123
+
+ROBOT_WIDTH = 0.150
+ROBOT_LENGTH = 0.250
+ROBOT_MARKER_OFFSET = (0.0, 0.0)
+
+IMAGE_WIDTH = 1440
+IMAGE_HEIGHT = 1080
+FPS = 15
+
+print("DWD calibration configuration loaded.")

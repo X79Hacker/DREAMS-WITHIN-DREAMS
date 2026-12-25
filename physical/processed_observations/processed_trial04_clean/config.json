@@ -1,0 +1,44 @@
+{
+  "camera_height": 0.655,
+  "marker_height": 0.123,
+  "marker_size": 0.1,
+  "ground_markers": {
+    "1": [
+      0.039,
+      0.031
+    ],
+    "2": [
+      0.52,
+      0.033
+    ],
+    "3": [
+      0.032,
+      0.827
+    ],
+    "4": [
+      0.527,
+      0.827
+    ]
+  },
+  "marker_to_robot_right_forward": [
+    0,
+    0
+  ],
+  "marker_heading_offset_deg": 0,
+  "robot_to_camera_right_forward": [
+    0,
+    0.134
+  ],
+  "camera_yaw_offset_deg": 0,
+  "extrinsics_measured": false,
+  "front_roi": [
+    -0.25,
+    0.25,
+    0.15,
+    0.45
+  ],
+  "sample_hz": 4,
+  "max_pair_ms": 50,
+  "max_pose_gap_s": 0.2,
+  "sample_spacing_m": 0.005
+}

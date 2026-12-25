@@ -1,0 +1,7 @@
+{
+  "status": "preliminary",
+  "frames": 142,
+  "rejected_pose": 20,
+  "extrinsics_measured": false,
+  "warning": "Nearest-frame pose, approximate nadir, extrapolated front homography, no exposure accuracy certification; velocity is unsmoothed finite difference."
+}

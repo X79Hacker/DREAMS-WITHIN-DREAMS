@@ -1,0 +1,86 @@
+{
+  "scope": "exploratory observed-history only",
+  "status": "complete",
+  "mode": "full",
+  "budgets": [
+    120,
+    256,
+    512
+  ],
+  "methods": [
+    "fourier",
+    "quadratic",
+    "quadratic_one",
+    "fourier_one",
+    "fourier_two",
+    "fourier_qr",
+    "fourier_adaptive",
+    "fourier_cost"
+  ],
+  "manifest_sha256": "6aa3d8dd31e7fe48436401c2eed8305e2f9b373a721105f34d89d0ff9a086cfa",
+  "sources": {
+    "C:\\Dreams-Within-Dreams\\dwd_v96b.py": "e041e946979412c696d2afbcc04497415bef07cc96f814438cab00128f96e738",
+    "C:\\Dreams-Within-Dreams\\dwd_v94a.py": "f977541c8db13801a8fed738b18db3d33bb35f42f9b98fee74a7fef4df300a0b",
+    "C:\\Dreams-Within-Dreams\\dwd_v93a.py": "503c8c5b5b22a14d52823b74780845f5e7b571b946a1dffb1b6b33a4f4c3e4bc",
+    "C:\\Dreams-Within-Dreams\\dwd_v92a_explore.py": "a4aaa860088af69815db3965badfc8b0cfa703f5a24a8e8aae5d62c418a5215e",
+    "v95b_full_20261221_201227_844736\\frames.csv": "5c0cbc432124fe3ecd2cb9e3bcea46f2e17a09dab87419fb8d1c80535072c974",
+    "v95b_full_20261221_201227_844736\\protocol.json": "4b0bd3d583f18cd3d4fbfc923a0f729f176519596a50ec907f7a87536fe07e39"
+  },
+  "episodes": [
+    "robot_dataset_2026-12-19T05-22-44-544Z_mi3wxp",
+    "robot_dataset_2026-12-19T05-38-06-033Z_6gnfzw",
+    "robot_dataset_2026-12-19T06-14-28-445Z_nzsicm",
+    "robot_dataset_2026-12-19T06-18-53-544Z_tcbthr",
+    "robot_dataset_2026-12-19T08-12-36-001Z_qwy1wx",
+    "robot_dataset_2026-12-19T10-05-23-915Z_gwgeti",
+    "robot_dataset_2026-12-19T10-31-38-768Z_ty9s5o",
+    "robot_dataset_2026-12-19T11-54-25-018Z_myoalx",
+    "robot_dataset_2026-12-19T12-00-18-064Z_9m82gw",
+    "robot_dataset_2026-12-19T12-27-33-281Z_whban8",
+    "robot_dataset_2026-12-19T12-39-49-406Z_uj0jgk",
+    "robot_dataset_2026-12-20T01-41-04-421Z_utqife",
+    "robot_dataset_2026-12-20T02-18-59-029Z_jjj8gj",
+    "robot_dataset_2026-12-20T02-30-40-659Z_1w11vs"
+  ],
+  "layouts": [
+    "road_1d30faf8f877b9b0",
+    "road_a035dd05186289f5",
+    "road_b0b7bb90dec1da10",
+    "road_c81e3f68022cba30"
+  ],
+  "max_frames": null,
+  "repeats": 1,
+  "cutoff_m": 0.025,
+  "decode_step_m": 0.0125,
+  "frame_rule": "0 <= frame < max(anchor), limited to smoke length when requested",
+  "selector": "V94a nominal greedy per byte, old and current cell groups weighted equally",
+  "storage": "Serialized packet only. No history in encoder. Bounded basis tables excluded.",
+  "timing": "Update only, rotated order. Median of repeats then median within episode. All outliers kept.",
+  "summary": "Arithmetic mean of episode values. Missing historical recall excluded.",
+  "parity": "quadratic_one must match quadratic byte for byte. Fourier variant differences counted.",
+  "order_limits": {
+    "fourier_one": 1,
+    "fourier_two": 2,
+    "fourier_qr": 6,
+    "quadratic_one": 1,
+    "fourier_adaptive": 2,
+    "fourier_cost": 2
+  },
+  "parent_v95b_sha256": "bf7cf77acc8f7463d38ec2ba9569078fa95a1ace2719eafbd7253de6cd3f65ad",
+  "adaptive_screen_rms_m": 0.0025,
+  "adaptive_rule": "order zero, order one, then second projected improvement >= 0.0025 m RMS; all fits still pass V95b guards",
+  "cost_rule": "up to two pivots, one harmonic max per child; strictly smaller actual bytes when competing with a valid record; midpoint recursive fallback",
+  "scope_note": "Existing shared layouts; no architecture tuning on scores; no new held-out claims.",
+  "main_comparison": "fourier_adaptive and fourier_cost vs optimized quadratic and V95b Fourier controls; latency, F1, recall and bytes",
+  "intervals": "10000 paired episode resamples, seed 9501, exploratory unadjusted 95% percentile",
+  "versions": {
+    "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.4.0",
+    "scipy": "1.18.0",
+    "pandas": "3.1.2",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "v95b_reference_rows": 43272,
+  "episode_frames": 2404,
+  "rows": 57696
+}

@@ -1,0 +1,140 @@
+l,5,0.0,0.0,0.0
+learned,10.0,unsafe_all,5,0.0,0.0,0.0
+mean,10.0,unsafe_all,5,0.0,0.0,0.0
+minimum,10.0,unsafe_all,5,0.0,0.0,0.0
+one_frame,10.0,unsafe_all,5,24.45743145743146,21.904761904761905,27.78787878787879
+
+C:\Dreams-Within-Dreams>python dwd_v78h.py --reference-v78 v78a_20261219_000949_883210
+Synthetic displacement, cancellation, transform and empty tests passed
+Retention age, refresh, empty and never-seen tests passed
+Reverse segment clearance tests passed
+Dev robot_dataset_2026-12-17T07-58-22-309Z_ns9h20 14
+Dev robot_dataset_2026-12-17T08-00-24-869Z_xgsdv7 26
+Dev robot_dataset_2026-12-17T08-02-37-838Z_s7x386 39
+Dev robot_dataset_2026-12-17T08-05-20-242Z_csrpae 59
+Dev robot_dataset_2026-12-17T08-07-18-910Z_d432gv 70
+Saved C:\Dreams-Within-Dreams\v78h_20261219_010609_411054
+
+C:\Dreams-Within-Dreams>cd /d C:\Dreams-Within-Dreams
+
+C:\Dreams-Within-Dreams>dir /s /b /ad "*ns9h20*"
+File Not Found
+
+C:\Dreams-Within-Dreams>type v78a_20261219_000949_883210\protocol.json
+{
+  "status": "complete",
+  "smoke": false,
+  "run": "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634",
+  "original_v77": "C:\\Dreams-Within-Dreams\\v77a_20261218_234326_304106",
+  "primary": "learned pose / historical_only / perimeter / F2.5 / learned minus fixed",
+  "exact_fit": "same V77A fit and fixed offset, all correspondence rows",
+  "resampling": "within each train episode, draw same number of correspondence rows with replacement; equal episode weights; matched data and fit budget across arms/seeds",
+  "seeds": [
+    42,
+    123,
+    2026,
+    3407,
+    7777
+  ],
+  "legacy_checkpoint_seeds": [
+    56,
+    57,
+    58
+  ],
+  "horizon_s": 2.0,
+  "packet_limit_bytes": 1024,
+  "correction": "unchanged V77A 5-feature ridge, fixed intercept comparator; both bounded targets and learned displacement as V77A",
+  "metrics": [
+    "F1.25",
+    "F2.5",
+    "F5",
+    "F10",
+    "pred_to_ref_cm20",
+    "ref_to_pred_cm20"
+  ],
+  "uncertainty": "10,000 paired episode bootstrap draws; separately exact, each resample, and seed-averaged; descriptive only",
+  "diagnostic": "separate CSV: world distance, crop overlap, same oracle-selected point identities with learned vs oracle frame, joint transform sanity; does not change primary evaluation",
+  "caveats": "no neural retraining; privileged past simulator pose/semantic depth and logged future commands; oracle pose/map diagnostics; development only; historical support proxy not proven occlusion",
+  "train_sha": [
+    "1579b1bf5c2e819b2f256a0f2ae6b0c136edce22791113541291ce63c01cc24c",
+    "43b70f0c72913c761921226d1f604c2d0b7d29a639ede627b0c85fe8a450d757",
+    "febf581c32fe47554a1e729669df1f9a166d8970db3ab5e89aa3d4a3627f0a33",
+    "ead8c2c994dcd1aee0ce9bb293109bb3f81fb104c30c4e29296cb6ec025daece",
+    "ad4750812a7070935db70a7b304d6fdbb2c36705c0c9664f91386edd6b4f1cdd",
+    "567c89d17d6115d1753160ab569cf255ee562fb868e2948e26984d5f6bbc8c46",
+    "fac4db04b992ed347a915ab863337372ab16c76280e609ba0dc1d2745ba46d43",
+    "e6b1fed101c025b0938192fe50a8c852c3805218fc0250bf1284018b86eb5440",
+    "8edadeb31f26dd0626b66485eed95b0591e022b0972acbd0bda3cad454f6c244",
+    "abc8df821913ca87feb3cf536c6fdd00cf849545f57434f5e9525452e39e454b",
+    "36bb7c7d2c5b4e28a5819e0686f96fbf3a51619b6bf5d004a9ac3ae318fdcc75",
+    "22b472e3ccaa967282a757d0773c6e455f1b4ae1405f8cc54a4c5381e09ec760",
+    "6d0047177769a16527a975b29191c383d8c3a83228ed3a891328fe1a2c6f9bc7",
+    "2c43323b2707c42c245ac8783028979f29043061411b126e57a8569a38580033",
+    "f1b393334ea9cca1d08a5c56ac721149eae31c86b278ec1455ea788b1d62095d",
+    "8de709b3bbabd9e5f5143a92d83bb190ba75516f484b286af337c5640d971131",
+    "833d6ef7bb03dd0361436dfa493dd2326447b8b343501716d81a3ceda4990536",
+    "9abc1ef8eca74cd8bb7099d2b97a392ffd701f1635ba7003e67094c6ab01738d",
+    "09773dbdb76b303d29782e473cab24d725a4296161552e79be4e5a5b62af94e6",
+    "138b9528d82251cfdef64caf29d260cda1cea6f481e49bc4873f27e97aea8eb4",
+    "f15a82f32bac97e971c4c89b3145df9d1a2d1d4d38d9f70a83b384ee188c7ceb",
+    "037ac32f118cc80054dc214892722c9062cf16286787538a9bc0aedecf3679d4",
+    "25d4402a95036f6088de5f75482ffe629fafec03ee533bc68d627b14a1b91150"
+  ],
+  "dev_sha": [
+    "79a53df2095a23911ab2774f5eeed7b6d9beb08c0d1dde74097b33910c4f7604",
+    "e42dd26d8fe2fcbe084dd886787922d69649ca10676f5d6917d8aabaac5d7f8d",
+    "afdd6bbb5c38d90955515a2c9cd13bbd139d864b66084d1a9da5fce34ba8bf66",
+    "1e5df57d6eef0297ea3119225eb9681bd84e928fde69b32a40ca63147315931a",
+    "f4a465dbd1a0f8648955262b7ed5d437b7cdc733bf70ec5ab104bcfb800e844f"
+  ],
+  "protected_hashes": {
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\motion.npy": "b6bd1b183d7e2a6b44049ae357d81dafd10992fdece2934111299d7c73ed1f9e",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\split.csv": "a4c2945da4c27a5c9eeb4ac17e84461040c47a121eac019b39fdbe1c03d6ff78",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\split.csv": "a4c2945da4c27a5c9eeb4ac17e84461040c47a121eac019b39fdbe1c03d6ff78",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\args.json": "fc6654959bd258265a3fe1bb7fa6b99ae6031c35dbbcbf06c31d1f2b7a108659",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\seed_56\\matched.pt": "363abca7be9c78bf2cfd844b85f36436b30fc4563a09164ad8566afcd1d4d4a1",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\seed_57\\matched.pt": "61cfc0bd000a2a433785e0bf0f294a224eb7aa9ce7079b99db7771dc1904f96f",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\seed_58\\matched.pt": "90512d0c905ff70714a2bcb9d4a2ca3181e9200087b4ac0a030c496d21f0253a",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\seed_56\\windows.csv": "f310f575636c6a9ee9942a1f786ee780cfc3bda7625998cd5a385a7143f3d480",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\seed_57\\windows.csv": "d648bc7a6d1592fbb58ea405ab5f977a7496ebd5d7941f0fa988dd4a6b139641",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\seed_58\\windows.csv": "8b6e018fc6e760eb6671435f193b2f6f1857284145622c20f960b992c3a17419",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634\\split.csv": "cfc4563d6385570c06baaf0e972c665359f8402b0aab22054313f0598afc133f",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634\\motion_residual.npz": "df4f3795ba85dbf3560fc4fb5a9e1442f062fa3a7076f9f78074b3429a51f4a6",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634\\motion_train_windows.csv": "b18fd713fcdcd90d99032128ec6f9f0c56e02b1ecc66132fb79e0c9508c38095",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634\\windows.csv": "bd94b9f13ce3fe738c9da5c63999f0273887b377fe343db03965af26b3bdfa27",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634\\seed_56\\matched.pt": "916d0450f1962ad2b866cc0245fd110b98937037f3388be5ad8aeca874a252aa",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634\\seed_57\\matched.pt": "ade1f376759872974537e1ef64914a1e6afb4a0d8e362ca2d4c3608a968f64f7",
+    "C:\\Dreams-Within-Dreams\\v51fix_paired_20261217_165636_126531\\v52_20261217_184848_958087\\v56a_v52_20261217_202624_872099\\v60b_20261217_224130_099634\\seed_58\\matched.pt": "8de4a0c082686acbece6d8f23dda3fc11117e3a5a34f16c18cce8119de6342f0",
+    "C:\\Dreams-Within-Dreams\\dwd_v77a.py": "fdca1175638f0d99cf91ed010094fbfcf05de52fa59032bb801b794f3ae0d3b8",
+    "C:\\Dreams-Within-Dreams\\dwd_v75c.py": "3e36399271215566a71c546e6e2eebd56cc62dbaf877a0285640792b12331bf6",
+    "C:\\Dreams-Within-Dreams\\dwd_v58b.py": "d80a9c2cafb534f70da010262b664334b705b2e082470a3dacd4f7ae2ca68908",
+    "C:\\Dreams-Within-Dreams\\dwd_v59a.py": "5cfee9401043011ba09d0be28cfe387def8db815513c36719b359acd4a90df15",
+    "C:\\Dreams-Within-Dreams\\dwd_v59b.py": "9c06677cc51c9dec9a819c08bfe010aed25c40bca7633d1b276471f0602e3dc7",
+    "C:\\Dreams-Within-Dreams\\dwd_v75d.py": "28c0f2ff98848701e9ad411cf19c7f9d448b5e9e3dc32bc18eca38fd84792310",
+    "C:\\Dreams-Within-Dreams\\dwd_v51_fix.py": "ab61182b3f8d61f989f49c501da125512a87035f83c8fb41259e0bbe84dccd89",
+    "C:\\Dreams-Within-Dreams\\dwd_v52.py": "c12881ff0c72a23c094b39f0c0461e0eb58a56013e4f24cc1b99c65c6b4cc44c",
+    "C:\\Dreams-Within-Dreams\\dwd_v54a.py": "85df9128d3cbbd95a27e92677d6c49bc54195b6008526dee4006d5e8c12ee29b",
+    "C:\\Dreams-Within-Dreams\\dwd_v56a.py": "f736f9cd27516c79fee2d8a2c02a147e0b4e0746220d9242bc6d0107c23de0fc",
+    "C:\\Dreams-Within-Dreams\\dwd_v60a.py": "00cf3d8afb9a304a47b0e63fbf80f9a71184774f96a2c880108184973458b582",
+    "C:\\Dreams-Within-Dreams\\dwd_v67a.py": "f1b091cb4ed4474e6da9381d361aaced04be770b2a968c226f84a526fa101f8f",
+    "C:\\Dreams-Within-Dreams\\dwd_v76a.py": "96d9f12643c5754dd6aba8f155fe0f7192ea2c5ad290657d3bf3fe617219c6e9",
+    "C:\\Dreams-Within-Dreams\\dwd_v60b.py": "72dabb14dc02e7cf05ac8485c51488bd09ae04940ed19110a48c56d38c057b18",
+    "C:\\Dreams-Within-Dreams\\dwd_v76b.py": "fe940a9df381b3c6cbd00dad733b4ae374cc058a2221e40fbe4bee560a7338ad",
+    "C:\\Dreams-Within-Dreams\\dwd_v78a.py": "525080a86215e3b5dfbddbb3b7ab650e7ab24146afa4222f6c9956b4c8b77472",
+    "C:\\Dreams-Within-Dreams\\v77a_20261218_234326_304106\\protocol.json": "7e275d86165593a7fc44fe168f1eec6ccd4d897790816dbdc0afedc134ed9f92",
+    "C:\\Dreams-Within-Dreams\\v77a_20261218_234326_304106\\windows.csv": "1a2eb9aba680db417974d05435721b93c462a6d4d42a5175c3a6d40a3a26d9ef",
+    "C:\\Dreams-Within-Dreams\\v77a_20261218_234326_304106\\episodes.csv": "49c486f510dcfd6c19a16aa8d58dab50776096ca4d94f6e9ce7aaf38b62d2794",
+    "C:\\Dreams-Within-Dreams\\v77a_20261218_234326_304106\\summary.csv": "239c8ba6989a81c051778320d97af4c732d5fce26ec0abda657fe45d1bc00caf",
+    "C:\\Dreams-Within-Dreams\\v77a_20261218_234326_304106\\paired.csv": "3d2d3be6f9b91c8bf4241946bb415181294f914040672046ce51f5a09660b8c0"
+  },
+  "versions": {
+    "python": "3.13.7",
+    "numpy": "2.4.0",
+    "pandas": "3.1.2",
+    "torch": "2.12.1+cu130"
+  },
+  "development_windows": 70,
+  "exact_reference_checked": true
+}
+C:\Dreams-Within-Dreams>
+C:\Dreams-Within-Dreams>

@@ -1,0 +1,8 @@
+{
+  "scope": "observed history diagnostic",
+  "budget": 512,
+  "tolerance_m": 0.025,
+  "manifest_sha256": "6aa3d8dd31e7fe48436401c2eed8305e2f9b373a721105f34d89d0ff9a086cfa",
+  "reference": "v93a_b512_20261221_153034_641511\\frames.csv",
+  "packet_hashes_verified": true
+}

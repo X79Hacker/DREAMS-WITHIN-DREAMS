@@ -1,0 +1,27 @@
+{
+  "hashes": {
+    "/mnt/data/Dreams-Within-Dreams/src/simulation/dwd_v96b.py": "e041e946979412c696d2afbcc04497415bef07cc96f814438cab00128f96e738",
+    "/mnt/data/Dreams-Within-Dreams/src/simulation/dwd_v102_complexity.py": "85817c410e58bb2108a20c87a19b5e128ac63d6c828e7e7f3a6b54e6142923c0",
+    "/mnt/data/Dreams-Within-Dreams/src/simulation/dwd_v94a.py": "f977541c8db13801a8fed738b18db3d33bb35f42f9b98fee74a7fef4df300a0b"
+  },
+  "budgets": [
+    32
+  ],
+  "frames": 3,
+  "seeds": [
+    1
+  ],
+  "shapes": [
+    "straight",
+    "irregular"
+  ],
+  "densities": [
+    "uniform",
+    "clustered"
+  ],
+  "epsilon_m": 0.025,
+  "reference": "dense synthetic visible geometry union, evaluation only",
+  "timing": "single update, rotated arm order",
+  "rows": 156,
+  "limitations": "Synthetic open-loop sweep, not physical validation; records are not subdivision counts; seeds only change clustered sampling."
+}

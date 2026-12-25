@@ -1,0 +1,10 @@
+path,json_records,bytes
+physical/processed_observations/processed_trial02/observations.jsonl,128,1099297
+physical/processed_observations/processed_trial04_clean/observations.jsonl,0,0
+physical/processed_observations/processed_trial04_debug/observations.jsonl,0,0
+physical/processed_observations/processed_trial04_recalibrated/observations.jsonl,62,1047433
+physical/processed_observations/processed_trial05_board/observations.jsonl,142,1522770
+physical/processed_observations/processed_trial05_clean/observations.jsonl,125,1490512
+physical/processed_observations/processed_trial05_clean_v2/observations.jsonl,135,1513296
+physical/processed_observations/processed_trial05_recalibrated/observations.jsonl,135,1514193
+physical/processed_observations/processed_trial05_recovered/observations.jsonl,142,1536780

@@ -1,0 +1,155 @@
+0.1531352770993469,1.8191647686803194,9,0,5,Inconclusive
+120,F1,distance,pp,14,32.720493794659184,24.620979354562508,39.99134115145076,13,0,1,Supports Fourier
+120,F1,polyline,pp,14,29.927920401367345,22.275644381332803,36.728223105141225,13,0,1,Supports Fourier
+120,history_recall,quadratic,pp,14,0.4724723683983412,-1.0810838930874944,2.46862159996565,7,0,7,Inconclusive
+120,history_recall,cubic,pp,14,1.0531731596184113,-0.3978796233963399,2.923009725907449,9,0,5,Inconclusive
+120,history_recall,bspline,pp,14,1.2806404781185299,-0.17989490912267553,3.2524960617589347,9,0,5,Inconclusive
+120,history_recall,distance,pp,14,30.342485631418466,21.623710800870864,37.91486095333102,13,0,1,Supports Fourier
+120,history_recall,polyline,pp,14,27.465529935681747,19.233283322949006,34.48508773104404,13,0,1,Supports Fourier
+120,bytes,quadratic,bytes,14,-0.0545536104769399,-0.4269216418786088,0.31292867301660965,6,0,8,Inconclusive
+120,bytes,cubic,bytes,14,-0.13027570734779,-0.5608015222119125,0.2815603125675668,5,0,9,Inconclusive
+120,bytes,bspline,bytes,14,-0.08627723989164642,-0.4583179467713948,0.26157260072257454,6,0,8,Inconclusive
+120,bytes,distance,bytes,14,4.462276704005698,3.334748535117764,5.677067474636305,14,0,0,Supports Fourier
+120,bytes,polyline,bytes,14,4.437222234010273,3.3218251209231915,5.628300517405236,14,0,0,Supports Fourier
+120,ms,quadratic,ms,14,-5.166467857142857,-5.712929196428571,-4.573885625000001,0,0,14,Supports competitor
+120,ms,cubic,ms,14,-3.0308392857142854,-3.3673614285714275,-2.6893006250000004,0,0,14,Supports competitor
+120,ms,bspline,ms,14,7.681957142857143,7.022259285714287,8.371391607142856,14,0,0,Supports Fourier
+120,ms,distance,ms,14,-12.853517857142856,-14.05824830357143,-11.675467142857142,0,0,14,Supports competitor
+120,ms,polyline,ms,14,-13.121825,-14.345991785714286,-11.839196160714286,0,0,14,Supports competitor
+256,F1,quadratic,pp,14,0.035961255945111806,-0.04870583992461017,0.11796666029805243,8,0,6,Inconclusive
+256,F1,cubic,pp,14,0.06666955054190282,0.007985330938400688,0.12419759338515562,10,0,4,Supports Fourier
+256,F1,bspline,pp,14,0.036774911324255095,-0.037200189397342445,0.11249022579902035,9,0,5,Inconclusive
+256,F1,distance,pp,14,12.21842544743289,7.395090838784066,17.754258357843675,13,0,1,Supports Fourier
+256,F1,polyline,pp,14,11.240701474790512,6.503460628323606,16.701221578994073,12,0,2,Supports Fourier
+256,history_recall,quadratic,pp,14,0.10057461332852366,-0.0523099229057299,0.2509545423451314,10,0,4,Inconclusive
+256,history_recall,cubic,pp,14,0.14722629257388828,0.02700371137456091,0.26845829390626946,10,0,4,Supports Fourier
+256,history_recall,bspline,pp,14,0.10147273144311494,-0.04037278125538215,0.26054899750364974,8,0,6,Inconclusive
+256,history_recall,distance,pp,14,15.430882415907623,9.847075911096109,21.14757388792755,12,0,2,Supports Fourier
+256,history_recall,polyline,pp,14,14.83663990216659,9.139524216019433,20.522215631365015,12,0,2,Supports Fourier
+256,bytes,quadratic,bytes,14,-1.4877200637639751,-3.644326103310912,0.5814509689442855,5,0,9,Inconclusive
+256,bytes,cubic,bytes,14,-0.7886759086690651,-2.906796977051581,1.1125097950986602,6,0,8,Inconclusive
+256,bytes,bspline,bytes,14,-0.4718247899122799,-2.584553523598086,1.512655128426967,8,0,6,Inconclusive
+256,bytes,distance,bytes,14,45.87677700561037,38.050909863389336,53.939355981591554,14,0,0,Supports Fourier
+256,bytes,polyline,bytes,14,45.86191470133303,38.003614948645996,53.73611345653473,14,0,0,Supports Fourier
+256,ms,quadratic,ms,14,-5.188882142857143,-5.777791160714284,-4.541243035714286,0,0,14,Supports competitor
+256,ms,cubic,ms,14,-2.9439464285714285,-3.3905598214285697,-2.4891525,0,0,14,Supports competitor
+256,ms,bspline,ms,14,7.94045,7.246386785714287,8.651083214285716,14,0,0,Supports Fourier
+256,ms,distance,ms,14,-4.315960714285715,-5.776733035714286,-2.853056160714286,0,0,14,Supports competitor
+256,ms,polyline,ms,14,-6.793710714285714,-8.02956455357143,-5.560927321428572,0,0,14,Supports competitor
+512,F1,quadratic,pp,14,0.032604490310066785,-0.023791677067844776,0.090902068360042,10,0,4,Inconclusive
+512,F1,cubic,pp,14,0.0322079430697063,0.0025411959591571994,0.06581792522340643,9,0,5,Supports Fourier
+512,F1,bspline,pp,14,0.0373217338922832,-0.002055532707925422,0.08030211214896867,7,0,7,Inconclusive
+512,F1,distance,pp,14,2.7878528704081296,1.9544615234304854,3.6347372226266224,12,0,2,Supports Fourier
+512,F1,polyline,pp,14,2.281717357333617,1.4760669971295577,3.1592125929479407,12,0,2,Supports Fourier
+512,history_recall,quadratic,pp,14,0.09847491062277466,-0.008173488748582335,0.22615478663059874,10,0,4,Inconclusive
+512,history_recall,cubic,pp,14,0.07967543234206838,0.008816324470164158,0.15870186488903829,9,0,5,Supports Fourier
+512,history_recall,bspline,pp,14,0.0940838701294321,0.007049722043053488,0.19487622860235307,8,0,6,Supports Fourier
+512,history_recall,distance,pp,14,4.424601472316655,2.978422144606588,5.7332467987338065,12,0,2,Supports Fourier
+512,history_recall,polyline,pp,14,3.7620284401670667,2.375230608278605,5.159603108316648,12,0,2,Supports Fourier
+512,bytes,quadratic,bytes,14,-6.500256341349994,-11.889973810329897,-1.1650481034158828,6,0,8,Supports competitor
+512,bytes,cubic,bytes,14,-3.2327663166476577,-8.741616144765613,2.213939513695092,6,0,8,Inconclusive
+512,bytes,bspline,bytes,14,-1.8471046220301932,-7.9467023789626765,4.187061974435694,8,0,6,Inconclusive
+512,bytes,distance,bytes,14,242.18174937365168,215.85373325236097,266.90685072411156,14,0,0,Supports Fourier
+512,bytes,polyline,bytes,14,242.0516388690028,215.34438097634785,267.06974582813046,14,0,0,Supports Fourier
+512,ms,quadratic,ms,14,-5.6884392857142885,-6.609380267857143,-4.730424196428573,0,0,14,Supports competitor
+512,ms,cubic,ms,14,-3.1687499999999997,-3.907320267857144,-2.4057366964285722,0,0,14,Supports competitor
+512,ms,bspline,ms,14,8.20250357142857,7.446838571428571,8.997090178571428,14,0,0,Supports Fourier
+512,ms,distance,ms,14,57.56892857142858,51.76325339285714,62.70972348214284,14,0,0,Supports Fourier
+512,ms,polyline,ms,14,40.914975000000005,37.55715598214286,43.821094464285714,14,0,0,Supports Fourier
+
+C:\Dreams-Within-Dreams>python dwd_v95a.py --self-test
+PASS | V94a packet replay, QR prefixes, DST-I scaling, two-way tolerance, determinism, empty updates and all three caps
+
+C:\Dreams-Within-Dreams>cd /d C:\Dreams-Within-Dreams
+
+C:\Dreams-Within-Dreams>python dwd_v95b.py --self-test
+PASS | V94a packet replay, QR prefixes, one/two-term caps, scalar fits, two-way tolerance, determinism, empty updates and all three caps
+
+C:\Dreams-Within-Dreams>python dwd_v95b.py --smoke --episodes whban8 --frames 10
+PASS | V94a packet replay, QR prefixes, one/two-term caps, scalar fits, two-way tolerance, determinism, empty updates and all three caps
+Output C:\Dreams-Within-Dreams\v95b_smoke_20261221_201011_831575
+[1/1] robot_dataset_2026-12-19T12-27-33-281Z_whban8 | 10 updates per budget
+  120 B | identical to Fourier out of 10 | {'fourier_one': 5, 'fourier_two': 8, 'fourier_qr': 10}
+  256 B | identical to Fourier out of 10 | {'fourier_one': 5, 'fourier_two': 8, 'fourier_qr': 10}
+  512 B | identical to Fourier out of 10 | {'fourier_one': 5, 'fourier_two': 8, 'fourier_qr': 10}
+C:\Dreams-Within-Dreams\dwd_v95b.py:752: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  df = pd.read_csv(out/'frames.csv', float_precision='round_trip')
+
+Observed history | equal episode means | ms = average of episode medians
+                           F1  history_recall  bytes       ms  speedup_vs_fourier
+budget method
+120    fourier        98.5052         92.3585  112.9  21.3744              1.0000
+       fourier_one    98.4643         92.1744  112.7   4.3472              4.9168
+       fourier_qr     98.5052         92.3585  112.9   6.6175              3.2300
+       fourier_two    98.4905         92.3585  112.8   5.0766              4.2104
+       quadratic      98.5106         92.3585  113.1  15.4886              1.3800
+       quadratic_one  98.5106         92.3585  113.1   4.1477              5.1533
+256    fourier        99.3405         96.8205  147.2  23.7058              1.0000
+       fourier_one    99.3095         96.8205  146.6   4.5618              5.1965
+       fourier_qr     99.3405         96.8205  147.2   7.0160              3.3788
+       fourier_two    99.3258         96.8205  147.1   5.3049              4.4687
+       quadratic      99.3518         96.8205  146.1  17.0552              1.3899
+       quadratic_one  99.3518         96.8205  146.1   4.6256              5.1250
+512    fourier        99.3405         96.8205  147.2  23.0036              1.0000
+       fourier_one    99.3095         96.8205  146.6   4.6015              4.9992
+       fourier_qr     99.3405         96.8205  147.2   7.2504              3.1727
+       fourier_two    99.3258         96.8205  147.1   5.3680              4.2854
+       quadratic      99.3518         96.8205  146.1  16.7026              1.3772
+       quadratic_one  99.3518         96.8205  146.1   4.6437              4.9537
+
+Exact packet comparisons with each original V94a codec
+                      identical  checked  different
+budget method
+120    fourier_one            5       10          5
+       fourier_qr            10       10          0
+       fourier_two            8       10          2
+       quadratic_one         10       10          0
+256    fourier_one            5       10          5
+       fourier_qr            10       10          0
+       fourier_two            8       10          2
+       quadratic_one         10       10          0
+512    fourier_one            5       10          5
+       fourier_qr            10       10          0
+       fourier_two            8       10          2
+       quadratic_one         10       10          0
+
+Against optimized quadratic Bezier | positive favors Fourier | F1/recall in percentage points
+ budget     variant         metric  n   delta  ci_low  ci_high  wins  ties  losses
+    120 fourier_one             F1  1 -0.0464     NaN      NaN     0     0       1
+    120 fourier_two             F1  1 -0.0202     NaN      NaN     0     0       1
+    120  fourier_qr             F1  1 -0.0055     NaN      NaN     0     0       1
+    120 fourier_one history_recall  1 -0.1842     NaN      NaN     0     0       1
+    120 fourier_two history_recall  1  0.0000     NaN      NaN     0     1       0
+    120  fourier_qr history_recall  1  0.0000     NaN      NaN     0     1       0
+    120 fourier_one          bytes  1  0.4000     NaN      NaN     1     0       0
+    120 fourier_two          bytes  1  0.3000     NaN      NaN     1     0       0
+    120  fourier_qr          bytes  1  0.2000     NaN      NaN     1     0       0
+    120 fourier_one             ms  1 -0.1995     NaN      NaN     0     0       1
+    120 fourier_two             ms  1 -0.9289     NaN      NaN     0     0       1
+    120  fourier_qr             ms  1 -2.4698     NaN      NaN     0     0       1
+    256 fourier_one             F1  1 -0.0424     NaN      NaN     0     0       1
+    256 fourier_two             F1  1 -0.0261     NaN      NaN     0     0       1
+    256  fourier_qr             F1  1 -0.0114     NaN      NaN     0     0       1
+    256 fourier_one history_recall  1  0.0000     NaN      NaN     0     1       0
+    256 fourier_two history_recall  1  0.0000     NaN      NaN     0     1       0
+    256  fourier_qr history_recall  1  0.0000     NaN      NaN     0     1       0
+    256 fourier_one          bytes  1 -0.5000     NaN      NaN     0     0       1
+    256 fourier_two          bytes  1 -1.0000     NaN      NaN     0     0       1
+    256  fourier_qr          bytes  1 -1.1000     NaN      NaN     0     0       1
+    256 fourier_one             ms  1  0.0637     NaN      NaN     1     0       0
+    256 fourier_two             ms  1 -0.6793     NaN      NaN     0     0       1
+    256  fourier_qr             ms  1 -2.3905     NaN      NaN     0     0       1
+    512 fourier_one             F1  1 -0.0424     NaN      NaN     0     0       1
+    512 fourier_two             F1  1 -0.0261     NaN      NaN     0     0       1
+    512  fourier_qr             F1  1 -0.0114     NaN      NaN     0     0       1
+    512 fourier_one history_recall  1  0.0000     NaN      NaN     0     1       0
+    512 fourier_two history_recall  1  0.0000     NaN      NaN     0     1       0
+    512  fourier_qr history_recall  1  0.0000     NaN      NaN     0     1       0
+    512 fourier_one          bytes  1 -0.5000     NaN      NaN     0     0       1
+    512 fourier_two          bytes  1 -1.0000     NaN      NaN     0     0       1
+    512  fourier_qr          bytes  1 -1.1000     NaN      NaN     0     0       1
+    512 fourier_one             ms  1  0.0422     NaN      NaN     1     0       0
+    512 fourier_two             ms  1 -0.7243     NaN      NaN     0     0       1
+    512  fourier_qr             ms  1 -2.6067     NaN      NaN     0     0       1
+Paired 95% episode bootstrap intervals are exploratory and unadjusted. Shared layouts limit inference. No interval for fewer than three pairs.
+Saved C:\Dreams-Within-Dreams\v95b_smoke_20261221_201011_831575

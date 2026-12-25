@@ -1,0 +1,276 @@
+"""V79B frozen external-candidate prediction visualization; no fitting or closed-loop control."""
+import argparse, sys, json
+from pathlib import Path
+from datetime import datetime
+import numpy as np
+import pandas as pd
+from scipy.spatial import cKDTree
+
+def check(ok,msg):
+    if not ok: raise RuntimeError(msg)
+
+def local(z,p,y):
+    return (z-p)*np.exp(-1j*y)
+
+def world(z,p,y):
+    return z*np.exp(1j*y)+p
+
+def displacement(z, ref, n, moved):
+    # Fixed oracle nearest correspondence; normal oriented as V77A.
+    good=abs(n)>0
+    g=(z-ref)[good]; e=(moved-z)[good]; n=n[good]
+    gn=(g*n.conj()).real; gt=(g*n.conj()).imag
+    en=(e*n.conj()).real; et=(e*n.conj()).imag
+    def mean(x): return float(np.mean(x)) if len(x) else np.nan
+    return dict(normal_points=len(n),normal_cm=100*mean(gn),tangent_cm=100*mean(gt),
+        abs_normal_cm=100*mean(abs(gn)),abs_tangent_cm=100*mean(abs(gt)),
+        pose_normal_cm=100*mean(en),pose_tangent_cm=100*mean(et),
+        cancellation_cm2=-20000*mean((g*e.conj()).real),
+        geometry_mse_cm2=10000*mean(abs(g)**2),pose_mse_cm2=10000*mean(abs(e)**2),
+        combined_mse_cm2=10000*mean(abs(g+e)**2))
+
+def self_test():
+    z=np.arange(40)*.025+.5j; ref=z+.06j; n=np.ones(len(z))*1j
+    moved=world(local(z,-.06j,0),0j,0)
+    d=displacement(z,ref,n,moved)
+    check(np.isclose(d['normal_cm'],-6) and np.isclose(d['combined_mse_cm2'],0),'Cancellation test')
+    check(np.isclose(d['cancellation_cm2'],72),'Cross term test')
+    check(np.allclose(world(local(z,3+2j,.4),3+2j,.4),z),'Rigid transform test')
+    check(displacement(z[:0],ref[:0],n[:0],z[:0])['normal_points']==0,'Empty test')
+    print('Synthetic displacement, cancellation, transform and empty tests passed')
+
+AGE_EDGES = (0., 1., 2., 4., 8., 16., np.inf)
+AGE_LABELS = ('0-1s','1-2s','2-4s','4-8s','8-16s','16s+')
+
+def observe(last, road_tree, cloud, time, radius):
+    # Evaluation-only visibility proxy: a depth sample near a map point.
+    for ids in road_tree.query_ball_point(original_xy(cloud), radius):
+        last[ids] = time
+
+def original_xy(z):
+    z=np.asarray(z,complex)
+    return np.column_stack((z.real,z.imag))
+
+def age_mask(last, now, lo, hi):
+    age=now-last
+    return np.isfinite(last)&(age>=lo)&(age<hi)
+
+def retention_self_test():
+    road=np.array([0j,1+0j,2+0j]); last=np.full(3,-np.inf)
+    tree=cKDTree(original_xy(road))
+    observe(last,tree,np.array([0j,1+0j]),0.,.05)
+    observe(last,tree,np.array([1+0j]),3.,.05)
+    check(age_mask(last,4.,4.,8.).tolist()==[True,False,False],'Age bin test')
+    check(age_mask(last,4.,1.,2.).tolist()==[False,True,False],'Refresh test')
+    observe(last,tree,np.empty(0,complex),4.,.05)
+    check(not age_mask(last,4.,0.,np.inf)[2],'Never seen test')
+    print('Retention age, refresh, empty and never-seen tests passed')
+
+def path_clearance(points, start, heading, distance):
+    """Exact point-to-straight-segment distance, metres; empty means unknown."""
+    points=np.asarray(points,complex)
+    if not len(points):return np.nan
+    z=(points-start)*np.exp(-1j*heading)
+    return float(np.min(abs(z-np.clip(z.real,-distance,0.))))
+
+def reverse_self_test():
+    check(np.isclose(path_clearance([-0.5+.2j],0j,0.,1.),.2),'Side clearance')
+    check(np.isclose(path_clearance([-1.3+0j],0j,0.,1.),.3),'Endpoint clearance')
+    check(np.isnan(path_clearance([],0j,0.,1.)),'Unknown clearance')
+    check(np.isclose(path_clearance([.5j-.2],0j,0.,1.),path_clearance([( .5j-.2)*np.exp(.7j)+2j],2j,.7,1.)),'Rotation invariance')
+    print('Reverse segment clearance tests passed')
+
+def recovery_masks(road, last, recent, now, radius):
+    current=np.zeros(len(road),bool)
+    if len(recent): current=cKDTree(original_xy(recent)).query(original_xy(road))[0]<=radius
+    earlier=np.isfinite(last)&(last<now)
+    return dict(new=current&~earlier,reobserved=current&earlier,historical=earlier&~current,never=~earlier&~current)
+
+def recovery_test():
+    road=np.arange(4,dtype=complex); last=np.array([-np.inf,0.,0.,-np.inf])
+    m=recovery_masks(road,last,road[:2],1.,.05)
+    check([np.flatnonzero(m[k]).tolist() for k in m]==[[0],[1],[2],[3]],'Recovery partition')
+    check(np.all(sum(m.values())==1),'Partition overlap')
+    print('Recovery partition test passed')
+
+def visual(out, ep, image_name, key, start, heading, road, masks, recent, arms, radius):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    folder=out/'visuals'; folder.mkdir(exist_ok=True)
+    fig,axs=plt.subplots(1,3,figsize=(16,5.5),constrained_layout=True)
+    def scatter(ax,z,**kw):
+        z=local(np.asarray(z,complex),start,heading); ax.scatter(z.real,z.imag,**kw)
+    for ax in axs:
+        ax.set_aspect('equal');ax.set_xlim(-2,2);ax.set_ylim(-2,2);ax.grid(alpha=.2);ax.plot(0,0,'k^');ax.set_xlabel('Forward (m)');ax.set_ylabel('Lateral (m)')
+    axs[0].set_title('Observation history (proximity proxy)')
+    for k,color in zip(masks,['tab:blue','tab:cyan','tab:green','0.75']): scatter(axs[0],road[masks[k]],s=5,c=color,label=k)
+    axs[0].legend(fontsize=8)
+    for ax,name in zip(axs[1:],['fixed','learned']):
+        z=arms[name]; hit=cKDTree(original_xy(z)).query(original_xy(road))[0]<=radius if len(z) else np.zeros(len(road),bool)
+        scatter(ax,road,s=3,c='0.8');scatter(ax,road[masks['historical']&hit],s=7,c='tab:green',label='Recovered historical');scatter(ax,road[masks['historical']&~hit],s=7,c='tab:red',label='Missed historical');scatter(ax,road[masks['new']|masks['reobserved']],s=5,c='tab:blue',label='Latest observation');scatter(ax,z,s=3,c='black',alpha=.45,label='Decoded points');ax.legend(fontsize=8);ax.set_title(f'{name}: historical sample recall @ {radius*100:g} cm')
+    fig.suptitle(f'{ep.name} | anchor {key[1]} | latest observation {key[1]-1} | anchor-frame audit')
+    fig.savefig(folder/f'{ep.name}_anchor_{key[1]:05d}.png',dpi=140);plt.close(fig)
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--inventory',type=Path)
+    ap.add_argument('--run',type=Path)
+    ap.add_argument('--reference-v78',type=Path)
+    ap.add_argument('--self-test',action='store_true')
+    ap.add_argument('--source-self-test',action='store_true')
+    ap.add_argument('--smoke',action='store_true')
+    ap.add_argument('--visual-stride',type=int,default=1)
+    ap.add_argument('--observation-radius-cm',type=float,default=5.)
+    ap.add_argument('--radius-m',type=float,required=False,default=.20,help='Assumed circular robot radius; replace with measured radius')
+    args=ap.parse_args(); self_test(); retention_self_test(); reverse_self_test(); recovery_test()
+    check(np.isfinite(args.radius_m) and args.radius_m>0,'Invalid robot radius')
+    check(np.isfinite(args.observation_radius_cm) and args.observation_radius_cm>0,'Invalid observation radius')
+    if args.self_test:return
+    check(args.visual_stride>0,"Invalid visual stride")
+    import torch
+    import dwd_v77a as original
+    import dwd_v78a as replay
+    import dwd_v76b as h
+    a,b,c,p,v,w,D=h.a,h.b,h.c,h.p,h.v,h.w,h.D
+    sha=replay.sha
+    if args.source_self_test:
+        replay.source_self_test(original,h);return
+    check(args.reference_v78 is not None,'Supply --reference-v78 pointing to completed V78A output')
+    reference=args.reference_v78.resolve()
+    protocol=json.loads((reference/'protocol.json').read_text())
+    check(protocol['status']=='complete' and not protocol['smoke'] and protocol['exact_reference_checked'],'Require full verified V78A run')
+    if args.run is None:args.run=Path(protocol['run'])
+    run = (args.run or D.DEFAULT).resolve()
+    # V77A uses V60B split and the V56A parent loader. No new splits or test scanning.
+    cols = ['sha256', 'role', 'group', 'family', 'path', 'status']
+    split = pd.read_csv(run/'split.csv', dtype=str, keep_default_na=False)
+    check(set(split.role)=={'train','val'} and set(split.status)=={'native_candidate'}
+          and not split.sha256.duplicated().any() and split.groupby('group').role.nunique().max()==1
+          and not any('bev model1' in s.lower() for s in split.path), 'Invalid V60B split')
+    train, val, legacy_seeds, unused, refs, expected, hashes, cal = a.load_run(run.parent, False, 'cpu')
+    del unused
+    norm = lambda d: d[cols].sort_values('sha256').reset_index(drop=True)
+    check(norm(split).equals(norm(pd.concat([train,val]))), 'Original split mismatch')
+    files = [run/k for k in ('split.csv','motion_residual.npz','motion_train_windows.csv','windows.csv')]
+    lineage = set(pd.read_csv(files[2]).episode)
+    check(bool(lineage) and lineage <= set(train.sha256), 'Motion training lineage invalid')
+    with np.load(files[1], allow_pickle=False) as f:
+        i = list(f['horizons']).index(2.)
+        motion = tuple(f[k][i] for k in ('means','stds','coefficients'))
+    files += [run/f'seed_{s}'/'matched.pt' for s in legacy_seeds]
+    check(str(run)==str(Path(protocol['run']).resolve()),'Run mismatch')
+    check(set(protocol['dev_sha'])==set(val.sha256) and set(protocol['train_sha'])==set(train.sha256),'Split drift')
+    checkpoint=reference/'exact/geometry_fit.npz'
+    with np.load(checkpoint,allow_pickle=False) as f:
+        coef=f['coefficients'].copy();fixed=float(f['fixed_m'])
+    check(coef.shape==(5,) and np.isfinite(coef).all() and np.isfinite(fixed),'Invalid frozen fit')
+    coef.setflags(write=False)
+    files += [checkpoint,reference/'protocol.json',reference/'windows.csv',Path(__file__)]
+    files += [Path(m.__file__) for name,m in list(sys.modules.items()) if name.startswith('dwd_') and getattr(m,'__file__',None)]
+    hashes.update({str(f.resolve()):sha(f) for f in files})
+    for f,digest in protocol['protected_hashes'].items():
+        check(Path(f).is_file() and sha(f)==digest,'V78A protected input drift: '+f)
+    hashes.update(protocol['protected_hashes'])
+    out=Path('v79c_'+('smoke_' if args.smoke else '')+datetime.now().strftime('%Y%m%d_%H%M%S_%f'));out.mkdir()
+    replay.write_json(out/'protocol.json',dict(status='running',reference=reference,smoke=args.smoke,packet_limit_bytes=1024,coefficients=coef.tolist(),fixed_m=fixed,protected_hashes=hashes))
+    def windows(r):
+        ep=Path(r.path)
+        d,t,pos,yaw,cmd=v.telemetry(r)
+        idx=v.load(ep/'world_model/index.json')
+        records={v.key(z['image']):z for z in idx['records']}
+        clouds=w.depth(ep,d,t,records)
+        road=h.perimeter(ep,idx,[records[v.key(name)] for name in d.image])
+        tree=cKDTree(original.xy(road))
+        data=sorted([z for z in b.a.read(r,cal) if z[4][3]==2.],key=lambda z:z[4][1])
+        if not data:
+            print('WARNING: No eligible 2s windows for '+str(r.episode), flush=True)
+            return
+        raw=fine=p.empty();cursor=0
+        last=np.full(len(road),-np.inf); earlier=last.copy()
+        for x,u,y,_,key in (data[:1] if args.smoke else data):
+            sig,i,j,dt=key
+            check(sig==r.sha256 and j>i and cursor<=i,'Window identity/clock')
+            while cursor<i:
+                q=np.asarray(clouds[cursor],complex);time=float(t[cursor])
+                earlier=last.copy()
+                observe(last,tree,q,time,args.observation_radius_cm/100)
+                raw=c.update(raw,q,time,1024,'fourier_residual')
+                fine=D.update(fine,q,time,True)
+                check(D.unpack(fine)[0]==raw and max(len(raw),len(fine))<=1024,'Packet replay or budget')
+                cursor+=1
+            check(c.decode(raw)[0]<t[i],'Historical packet includes anchor')
+            coarse,q,_=h.packet_points(fine)
+            X,n=original.features(q,pos[i])
+            f,move,angle,plan=a.get_input(t,pos,yaw,cmd,i,j,dt,cal)
+            check(np.array_equal(u,plan),'Original plan drift')
+            res=a.predict(motion,f)
+            pc=pos[i]+(move+complex(*res[:2]))*np.exp(1j*yaw[i])
+            ph=yaw[i]+angle+res[2]
+            masks={k:z[0] for k,z in b.region_masks(torch.from_numpy(x[None]),(y[2]>0)[None]).items()}
+            yield str(d.image.iloc[i]),pos[i],float(yaw[i]),earlier.copy(),float(t[i-1]) if i else float(t[i]),key,coarse,q,X,n,road,tree,[('learned',pc,ph),('oracle',pos[j],yaw[j])],masks,y,np.asarray(clouds[i-1],complex) if i else np.empty(0,complex)
+
+    from types import SimpleNamespace
+    check(args.inventory is not None,'Supply --inventory V79A directory')
+    inv=args.inventory.resolve()
+    ip=json.loads((inv/'protocol.json').read_text())
+    check(Path(ip['reference']).resolve()==reference and ip['split_sha256']==sha(run/'split.csv') and not ip['history_errors'],'Inventory reference mismatch')
+    inventory=pd.read_csv(inv/'inventory.csv',dtype=str,keep_default_na=False)
+    candidates=inventory[inventory.status=='review_candidate']
+    check(len(candidates)>0 and not candidates.episode.duplicated().any(),'Invalid candidates')
+    hashes.update({str(f):sha(f) for f in (inv/'protocol.json',inv/'inventory.csv')})
+    rows=[]; nav=[]; counts=[]; seen=set(); recovery=[]
+    for road_id,group in candidates.groupby('road',sort=True):
+        for rr in (group.head(1) if args.smoke else group).itertuples(index=False):
+            ep=Path(rr.path)
+            gs=sorted(ep.glob('world_model/geometry/road_*.json'))
+            check(len(gs)==1 and sha(gs[0])==rr.geometry_sha256 and gs[0].stem.split('_s100_')[0]==road_id,'Geometry changed')
+            check(not rr.prior_roles and not rr.missing and rr.known_road_or_hash_overlap.lower()=='false','Candidate not eligible')
+            # New episode identity is local to this audit, not a training split hash.
+            r=SimpleNamespace(path=str(ep),episode=rr.episode,sha256=sha(ep/'data.csv'),family=road_id,group=road_id,role='external_candidate',status='native_candidate')
+            check(r.sha256 not in set(train.sha256)|set(val.sha256),'Episode identity overlap')
+            count=0
+            for image_name,start,heading,last,now,key,coarse,q,X,n,road,tree,poses,masks,y,last_cloud in windows(r):
+                check(key not in seen,'Duplicate window');seen.add(key);count+=1
+                arms=dict(coarse=coarse,detail=q,fixed=q+fixed*n,learned=original.correct(q,X,n,coef))
+                categories=recovery_masks(road,last,last_cloud,now,args.observation_radius_cm/100)
+                for name,z in dict(one_frame=last_cloud,**arms).items():
+                    dist=cKDTree(original_xy(z)).query(original_xy(road))[0] if len(z) else np.full(len(road),np.inf)
+                    for cat,mask in categories.items():
+                        for tol in (1.25,2.5,5.,10.):
+                            total=int(mask.sum()); hit=int((mask&(dist<=tol/100)).sum())
+                            recovery.append(dict(layout=road_id,episode=rr.episode,anchor=key[1],arm=name,category=cat,tolerance_cm=tol,reference_samples=total,recovered_samples=hit,recall=hit/total if total else np.nan))
+                if (count-1)%args.visual_stride==0:
+                    visual(out,ep,image_name,key,start,heading,road,categories,last_cloud,arms,.05)
+                _,tc,th=poses[1];target=h.local(road,tc,th)
+                for reg in h.REGIONS:
+                    mask=masks[reg]; ref=h.restrict(target,mask)
+                    for mode,pp,hh in poses:
+                        for name,z in dict(one_frame=last_cloud,**arms).items():
+                            rows.append(dict(episode=rr.episode,layout=road_id,anchor=key[1],target=key[2],region=reg,target_kind='perimeter',arm=name,pose=mode,**h.continuous(h.restrict(h.local(z,pp,hh),mask),ref)))
+                for distance in (.25,.5,1.):
+                    for offset in (-15.,0.,15.):
+                        angle=heading+np.radians(offset);truth=path_clearance(road,start,angle,distance)
+                        check(np.isfinite(truth),'Empty reference perimeter')
+                        f=path_clearance(arms['fixed'],start,angle,distance);l=path_clearance(arms['learned'],start,angle,distance)
+                        for name,est,margin in [('fixed',f,.03),('learned',l,.025),('mean',(f+l)/2,.025)]:
+                            nav.append(dict(episode=rr.episode,layout=road_id,anchor=key[1],target=key[2],distance_m=distance,offset_deg=offset,arm=name,truth_m=truth,estimate_m=est,hazard=truth<=args.radius_m,go=bool(np.isfinite(est) and est>args.radius_m+margin)))
+            counts.append(dict(episode=rr.episode,layout=road_id,windows=count));print(road_id,rr.episode,count,flush=True)
+    rec=pd.DataFrame(recovery);rec.to_csv(out/'recovery_windows.csv',index=False)
+    agg=rec.groupby(['layout','episode','arm','category','tolerance_cm'])[['reference_samples','recovered_samples']].sum().reset_index();agg['recall']=agg.recovered_samples/agg.reference_samples.replace(0,np.nan);agg.to_csv(out/'recovery_episodes.csv',index=False)
+    agg.groupby(['layout','arm','category','tolerance_cm']).recall.agg(['mean','count']).to_csv(out/'recovery_summary.csv')
+    pd.DataFrame(counts).to_csv(out/'episode_coverage.csv',index=False)
+    check(bool(rows),'No eligible windows')
+    df=pd.DataFrame(rows);df.to_csv(out/'prediction_windows.csv',index=False)
+    parts=[]
+    for layout,g in df.groupby('layout'):
+        fields=['episode','region','arm','pose','target_kind','nx','ny','d20_sum','e20_sum']+[prefix+str(t) for t in h.TOLS for prefix in ('px','ry')]
+        part=h.aggregate(g[fields]);part['layout']=layout;parts.append(part)
+    result=pd.concat(parts,ignore_index=True);result.to_csv(out/'prediction_episodes.csv',index=False)
+    summary=result.groupby(['layout','pose','region','arm'])[list(replay.METRICS)].agg(['mean','count']);summary.to_csv(out/'prediction_summary.csv');print(summary.to_string())
+    pd.DataFrame(nav).to_csv(out/'reverse_candidates.csv',index=False)
+    check(all(sha(f)==digest for f,digest in hashes.items()),'Protected input changed')
+    replay.write_json(out/'protocol.json',dict(status='complete',reference=reference,smoke=args.smoke,packet_limit_bytes=1024,windows=len(seen),episodes=counts,protected_hashes=hashes,note='External candidate evaluation; independence not certified. No fitting. Anchor-frame reference-sample recovery; proximity proxy, not optical visibility or boundary length. Two-second target-frame scoring retained. No exact development replay performed by this script.'))
+    print('Saved',out.resolve(),flush=True)
+
+if __name__=='__main__':main()

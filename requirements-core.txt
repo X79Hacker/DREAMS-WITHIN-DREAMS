@@ -1,0 +1,7 @@
+numpy
+scipy
+pandas
+matplotlib
+Pillow
+# Additional historical scripts may require torch and opencv-python.
+# Versions are not pinned; see original protocols for recorded environments.

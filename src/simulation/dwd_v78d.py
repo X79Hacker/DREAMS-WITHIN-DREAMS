@@ -1,0 +1,271 @@
+"""V78D frozen age-stratified geometry and one-frame memory ablation. Development only; no fitting."""
+import argparse, sys, json
+from pathlib import Path
+from datetime import datetime
+import numpy as np
+import pandas as pd
+from scipy.spatial import cKDTree
+
+def check(ok,msg):
+    if not ok: raise RuntimeError(msg)
+
+def local(z,p,y):
+    return (z-p)*np.exp(-1j*y)
+
+def world(z,p,y):
+    return z*np.exp(1j*y)+p
+
+def displacement(z, ref, n, moved):
+    # Fixed oracle nearest correspondence; normal oriented as V77A.
+    good=abs(n)>0
+    g=(z-ref)[good]; e=(moved-z)[good]; n=n[good]
+    gn=(g*n.conj()).real; gt=(g*n.conj()).imag
+    en=(e*n.conj()).real; et=(e*n.conj()).imag
+    def mean(x): return float(np.mean(x)) if len(x) else np.nan
+    return dict(normal_points=len(n),normal_cm=100*mean(gn),tangent_cm=100*mean(gt),
+        abs_normal_cm=100*mean(abs(gn)),abs_tangent_cm=100*mean(abs(gt)),
+        pose_normal_cm=100*mean(en),pose_tangent_cm=100*mean(et),
+        cancellation_cm2=-20000*mean((g*e.conj()).real),
+        geometry_mse_cm2=10000*mean(abs(g)**2),pose_mse_cm2=10000*mean(abs(e)**2),
+        combined_mse_cm2=10000*mean(abs(g+e)**2))
+
+def self_test():
+    z=np.arange(40)*.025+.5j; ref=z+.06j; n=np.ones(len(z))*1j
+    moved=world(local(z,-.06j,0),0j,0)
+    d=displacement(z,ref,n,moved)
+    check(np.isclose(d['normal_cm'],-6) and np.isclose(d['combined_mse_cm2'],0),'Cancellation test')
+    check(np.isclose(d['cancellation_cm2'],72),'Cross term test')
+    check(np.allclose(world(local(z,3+2j,.4),3+2j,.4),z),'Rigid transform test')
+    check(displacement(z[:0],ref[:0],n[:0],z[:0])['normal_points']==0,'Empty test')
+    print('Synthetic displacement, cancellation, transform and empty tests passed')
+
+AGE_EDGES = (0., 1., 2., 4., 8., 16., np.inf)
+AGE_LABELS = ('0-1s','1-2s','2-4s','4-8s','8-16s','16s+')
+
+def observe(last, road_tree, cloud, time, radius):
+    # Evaluation-only visibility proxy: a depth sample near a map point.
+    for ids in road_tree.query_ball_point(original_xy(cloud), radius):
+        last[ids] = time
+
+def original_xy(z):
+    z=np.asarray(z,complex)
+    return np.column_stack((z.real,z.imag))
+
+def age_mask(last, now, lo, hi):
+    age=now-last
+    return np.isfinite(last)&(age>=lo)&(age<hi)
+
+def retention_self_test():
+    road=np.array([0j,1+0j,2+0j]); last=np.full(3,-np.inf)
+    tree=cKDTree(original_xy(road))
+    observe(last,tree,np.array([0j,1+0j]),0.,.05)
+    observe(last,tree,np.array([1+0j]),3.,.05)
+    check(age_mask(last,4.,4.,8.).tolist()==[True,False,False],'Age bin test')
+    check(age_mask(last,4.,1.,2.).tolist()==[False,True,False],'Refresh test')
+    observe(last,tree,np.empty(0,complex),4.,.05)
+    check(not age_mask(last,4.,0.,np.inf)[2],'Never seen test')
+    print('Retention age, refresh, empty and never-seen tests passed')
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--run',type=Path)
+    ap.add_argument('--reference-v78',type=Path)
+    ap.add_argument('--self-test',action='store_true')
+    ap.add_argument('--source-self-test',action='store_true')
+    ap.add_argument('--smoke',action='store_true')
+    ap.add_argument('--observation-radius-cm',type=float,default=5.)
+    args=ap.parse_args(); self_test(); retention_self_test()
+    check(np.isfinite(args.observation_radius_cm) and args.observation_radius_cm>0,'Invalid observation radius')
+    if args.self_test:return
+    import torch
+    import dwd_v77a as original
+    import dwd_v78a as replay
+    import dwd_v76b as h
+    a,b,c,p,v,w,D=h.a,h.b,h.c,h.p,h.v,h.w,h.D
+    sha=replay.sha
+    if args.source_self_test:
+        replay.source_self_test(original,h);return
+    check(args.reference_v78 is not None,'Supply --reference-v78 pointing to completed V78A output')
+    reference=args.reference_v78.resolve()
+    protocol=json.loads((reference/'protocol.json').read_text())
+    check(protocol['status']=='complete' and not protocol['smoke'] and protocol['exact_reference_checked'],'Require full verified V78A run')
+    if args.run is None:args.run=Path(protocol['run'])
+    run = (args.run or D.DEFAULT).resolve()
+    # V77A uses V60B split and the V56A parent loader. No new splits or test scanning.
+    cols = ['sha256', 'role', 'group', 'family', 'path', 'status']
+    split = pd.read_csv(run/'split.csv', dtype=str, keep_default_na=False)
+    check(set(split.role)=={'train','val'} and set(split.status)=={'native_candidate'}
+          and not split.sha256.duplicated().any() and split.groupby('group').role.nunique().max()==1
+          and not any('bev model1' in s.lower() for s in split.path), 'Invalid V60B split')
+    train, val, legacy_seeds, unused, refs, expected, hashes, cal = a.load_run(run.parent, False, 'cpu')
+    del unused
+    norm = lambda d: d[cols].sort_values('sha256').reset_index(drop=True)
+    check(norm(split).equals(norm(pd.concat([train,val]))), 'Original split mismatch')
+    files = [run/k for k in ('split.csv','motion_residual.npz','motion_train_windows.csv','windows.csv')]
+    lineage = set(pd.read_csv(files[2]).episode)
+    check(bool(lineage) and lineage <= set(train.sha256), 'Motion training lineage invalid')
+    with np.load(files[1], allow_pickle=False) as f:
+        i = list(f['horizons']).index(2.)
+        motion = tuple(f[k][i] for k in ('means','stds','coefficients'))
+    files += [run/f'seed_{s}'/'matched.pt' for s in legacy_seeds]
+    check(str(run)==str(Path(protocol['run']).resolve()),'Run mismatch')
+    check(set(protocol['dev_sha'])==set(val.sha256) and set(protocol['train_sha'])==set(train.sha256),'Split drift')
+    checkpoint=reference/'exact/geometry_fit.npz'
+    with np.load(checkpoint,allow_pickle=False) as f:
+        coef=f['coefficients'].copy();fixed=float(f['fixed_m'])
+    check(coef.shape==(5,) and np.isfinite(coef).all() and np.isfinite(fixed),'Invalid frozen fit')
+    coef.setflags(write=False)
+    files += [checkpoint,reference/'protocol.json',reference/'windows.csv',Path(__file__)]
+    files += [Path(m.__file__) for name,m in list(sys.modules.items()) if name.startswith('dwd_') and getattr(m,'__file__',None)]
+    hashes.update({str(f.resolve()):sha(f) for f in files})
+    for f,digest in protocol['protected_hashes'].items():
+        check(Path(f).is_file() and sha(f)==digest,'V78A protected input drift: '+f)
+    hashes.update(protocol['protected_hashes'])
+    out=Path('v78d_'+('smoke_' if args.smoke else '')+datetime.now().strftime('%Y%m%d_%H%M%S_%f'));out.mkdir()
+    replay.write_json(out/'protocol.json',dict(status='running',reference=reference,smoke=args.smoke,packet_limit_bytes=1024,coefficients=coef.tolist(),fixed_m=fixed,protected_hashes=hashes))
+    def windows(r):
+        ep=Path(r.path)
+        d,t,pos,yaw,cmd=v.telemetry(r)
+        idx=v.load(ep/'world_model/index.json')
+        records={v.key(z['image']):z for z in idx['records']}
+        clouds=w.depth(ep,d,t,records)
+        road=h.perimeter(ep,idx,[records[v.key(name)] for name in d.image])
+        tree=cKDTree(original.xy(road))
+        data=sorted([z for z in b.a.read(r,cal) if z[4][3]==2.],key=lambda z:z[4][1])
+        if not data:
+            print('WARNING: No eligible 2s windows for '+str(r.episode), flush=True)
+            return
+        raw=fine=p.empty();cursor=0
+        last=np.full(len(road),-np.inf)
+        for x,u,y,_,key in (data[:1] if args.smoke else data):
+            sig,i,j,dt=key
+            check(sig==r.sha256 and j>i and cursor<=i,'Window identity/clock')
+            while cursor<i:
+                q=np.asarray(clouds[cursor],complex);time=float(t[cursor])
+                observe(last,tree,q,time,args.observation_radius_cm/100)
+                raw=c.update(raw,q,time,1024,'fourier_residual')
+                fine=D.update(fine,q,time,True)
+                check(D.unpack(fine)[0]==raw and max(len(raw),len(fine))<=1024,'Packet replay or budget')
+                cursor+=1
+            check(c.decode(raw)[0]<t[i],'Historical packet includes anchor')
+            coarse,q,_=h.packet_points(fine)
+            X,n=original.features(q,pos[i])
+            f,move,angle,plan=a.get_input(t,pos,yaw,cmd,i,j,dt,cal)
+            check(np.array_equal(u,plan),'Original plan drift')
+            res=a.predict(motion,f)
+            pc=pos[i]+(move+complex(*res[:2]))*np.exp(1j*yaw[i])
+            ph=yaw[i]+angle+res[2]
+            masks={k:z[0] for k,z in b.region_masks(torch.from_numpy(x[None]),(y[2]>0)[None]).items()}
+            yield last.copy(),float(t[i]),key,coarse,q,X,n,road,tree,[('learned',pc,ph),('oracle',pos[j],yaw[j])],masks,y,np.asarray(clouds[i-1],complex) if i else np.empty(0,complex)
+
+    rows=[]; diagnostics=[]; seen=set(); coverage=[]; ablation=[]; age_displacements=[]
+    for r in val.itertuples(index=False):
+        for last,now,key,coarse,q,X,n,road,tree,poses,masks,y,last_cloud in windows(r):
+            check(key in expected and key not in seen,'Window drift');seen.add(key)
+            for reg,mask in masks.items():
+                for seed in legacy_seeds:
+                    ref=refs[seed].loc[(*key,reg)]
+                    check(mask.sum()==ref.valid_cells and ((y[0]>0)&mask).sum()==ref.truth,'Mask drift')
+            _,pc,ph=poses[0];_,tc,th=poses[1]
+            target=h.local(road,tc,th)
+            arms=dict(coarse=coarse,detail=q,fixed=q+fixed*n,learned=original.correct(q,X,n,coef),oracle_map=road[tree.query(original.xy(q))[1]] if len(q) else q)
+            scenarios=[('oracle',tc,th),('learned',pc,ph)]
+            for cm in (-10,-5,-2.5,2.5,5,10):
+                for axis,direction in [('forward',1),('lateral',1j)]:
+                    scenarios.append((f'{axis}_{cm:g}cm',tc+direction*cm/100*np.exp(1j*th),th))
+            for deg in (-5,-2,-1,1,2,5):scenarios.append((f'yaw_{deg:g}deg',tc,th+np.radians(deg)))
+            for reg in h.REGIONS:
+                mask=masks[reg]; kk=replay.mask_indices(p,target,mask); ref=target[kk]
+                common=dict(episode=key[0],anchor=key[1],target=key[2],region=reg,target_kind='perimeter')
+                if reg=='historical_only':
+                    for mode,pp,hh in poses:
+                        for name,points in dict(one_frame=last_cloud,**{k:z for k,z in arms.items() if k!='oracle_map'}).items():
+                            ablation.append(dict(common,arm=name,pose=mode,**h.continuous(h.restrict(h.local(points,pp,hh),mask),ref)))
+                for arm,z in arms.items():
+                    for pose,pp,hh in poses:
+                        rows.append(dict(common,arm=arm,pose=pose,**h.continuous(h.restrict(h.local(z,pp,hh),mask),h.restrict(target,mask))))
+                    if arm=='oracle_map':continue
+                    if reg!='historical_only':continue
+                    # Map-derived age labels are evaluation-only, never fed to packet or correction.
+                    base=coarse if arm=='coarse' else q
+                    ii=replay.mask_indices(p,h.local(base,tc,th),mask)
+                    zz=z[ii]
+                    nearest=tree.query(original.xy(base[ii]))[1] if len(ii) else np.empty(0,dtype=int)
+                    for label,lo,hi in zip(AGE_LABELS,AGE_EDGES[:-1],AGE_EDGES[1:]):
+                        eligible=age_mask(last,now,lo,hi)
+                        target_ids=kk[eligible[kk]]
+                        if arm=='coarse':
+                            coverage.append(dict(common,age=label,target_points=len(target_ids),historical_points=len(kk),never_observed=int((~np.isfinite(last[kk])).sum())))
+                        if not len(target_ids):continue
+                        sel=eligible[nearest]
+                        selected=zz[sel]
+                        if arm!='coarse' and len(selected):
+                            ids=nearest[sel]
+                            age_displacements.append(dict(common,age=label,arm=arm,**displacement(selected,road[ids],n[ii][sel],selected)))
+                        if arm=='coarse':
+                            # Single pre-anchor frame, no accumulated historical packet.
+                            # Identical oracle-selected spatial support and age labels.
+                            jj=replay.mask_indices(p,h.local(last_cloud,tc,th),mask)
+                            recent=last_cloud[jj]
+                            rid=tree.query(original.xy(recent))[1] if len(recent) else np.empty(0,dtype=int)
+                            recent=recent[eligible[rid]]
+                            for mode,pp,hh in poses:
+                                diagnostics.append(dict(common,arm='one_frame',pose=mode,age=label,**h.continuous(h.local(recent,pp,hh),h.local(road[target_ids],tc,th))))
+                        for mode,pp,hh in poses:
+                            pred=h.local(selected,pp,hh)
+                            ref=h.local(road[target_ids],tc,th)
+                            diagnostics.append(dict(common,arm=arm,pose=mode,age=label,**h.continuous(pred,ref)))
+        print('Dev',r.episode,len(seen),flush=True)
+        if args.smoke and seen:break
+    check(bool(seen) and (args.smoke or seen=={k for k in expected if k[3]==2.}),'Incomplete windows')
+    df=pd.DataFrame(rows);df.to_csv(out/'replay_windows.csv',index=False)
+    old=pd.read_csv(reference/'windows.csv');old=old[old.fit=='exact'].drop(columns='fit')
+    keys=['episode','anchor','target','pose','region','target_kind','arm']
+    if args.smoke:old=old.merge(df[keys],on=keys,how='inner')
+    old=old.sort_values(keys).reset_index(drop=True);new=df[old.columns].sort_values(keys).reset_index(drop=True)
+    check(old[keys].equals(new[keys]),'Replay identity mismatch')
+    numeric=[k for k in old if k not in keys]
+    check(np.allclose(old[numeric],new[numeric],atol=1e-8,rtol=1e-9,equal_nan=True),'Replay score drift')
+    replay.write_json(out/'exact_replay.json',dict(rows=len(new),max_abs_diff=float(np.nanmax(abs(old[numeric].to_numpy()-new[numeric].to_numpy())))))
+    pd.DataFrame(age_displacements).to_csv(out/'age_displacement_windows.csv',index=False)
+    pd.DataFrame(ablation).to_csv(out/'ablation_windows.csv',index=False)
+    pd.DataFrame(coverage).to_csv(out/'coverage.csv',index=False)
+    dd=pd.DataFrame(diagnostics);dd.to_csv(out/'retention_windows.csv',index=False)
+    if len(dd):
+        fields=['episode','region','arm','pose','target_kind','nx','ny','d20_sum','e20_sum']+[prefix+str(t) for t in h.TOLS for prefix in ('px','ry')]
+        ab=h.aggregate(pd.DataFrame(ablation)[fields]);ab.to_csv(out/'ablation_episodes.csv',index=False)
+        ab.groupby(['pose','region','arm'])[list(replay.METRICS)].agg(['mean','count']).to_csv(out/'ablation_summary.csv')
+        apairs=[]
+        for (pose,region),g in ab.groupby(['pose','region']):
+            for metric in replay.METRICS[:4]:
+                wide=g.pivot(index='episode',columns='arm',values=metric)
+                for arm in ('coarse','detail','fixed','learned'):
+                    delta=(wide[arm]-wide.one_frame).dropna().to_numpy()*100
+                    if not len(delta):continue
+                    rng=np.random.default_rng(78);lo,hi=np.quantile(rng.choice(delta,(10000,len(delta))).mean(1),[.025,.975]) if len(delta)>1 else (np.nan,np.nan)
+                    apairs.append(dict(pose=pose,region=region,metric=metric,arm=arm,n=len(delta),gain_pp=delta.mean(),wins=int((delta>0).sum()),lo=lo,hi=hi))
+        pd.DataFrame(apairs).to_csv(out/'ablation_paired.csv',index=False)
+        parts=[]
+        for age,g in dd.groupby('age'):
+            part=h.aggregate(g[fields]);part['age']=age;parts.append(part)
+        ep=pd.concat(parts,ignore_index=True);ep.to_csv(out/'episodes.csv',index=False)
+        ep.groupby(['age','pose','region','arm'])[list(replay.METRICS)].agg(['mean','count']).to_csv(out/'summary.csv')
+        pairs=[]
+        for (age,pose,region),g in ep.groupby(['age','pose','region']):
+            for metric in replay.METRICS[:4]:
+                wide=g.pivot(index='episode',columns='arm',values=metric)
+                for baseline in ('fixed','detail','coarse','one_frame'):
+                    delta=(wide.learned-wide[baseline]).dropna().to_numpy()*100
+                    if not len(delta):continue
+                    rng=np.random.default_rng(78);lo,hi=np.quantile(rng.choice(delta,(10000,len(delta))).mean(1),[.025,.975]) if len(delta)>1 else (np.nan,np.nan)
+                    pairs.append(dict(age=age,pose=pose,region=region,metric=metric,reference=baseline,n=len(delta),gain_pp=delta.mean(),wins=int((delta>0).sum()),lo=lo,hi=hi))
+        pd.DataFrame(pairs).to_csv(out/'paired.csv',index=False)
+    else:
+        print('WARNING: No eligible age-labelled historical targets; inspect coverage.csv')
+        pd.DataFrame().to_csv(out/'summary.csv',index=False)
+        pd.DataFrame().to_csv(out/'paired.csv',index=False)
+    check(all(sha(f)==digest for f,digest in hashes.items()),'Protected input changed')
+    replay.write_json(out/'protocol.json',dict(status='complete',smoke=args.smoke,reference=reference,development_windows=len(seen),packet_limit_bytes=1024,coefficients=coef.tolist(),fixed_m=fixed,protected_hashes=hashes,observation_radius_cm=args.observation_radius_cm,age_bins=AGE_LABELS,note='One-frame baseline uses uncompressed last pre-anchor depth cloud; not byte-matched; no age-conditioned inference or fitting. Development only; age since last pre-anchor depth sample within radius of map point; map-derived labels are evaluation only; not proof of optical invisibility or packet item age; empty target bins omitted; paired bootstrap descriptive.'))
+    print('Saved',out.resolve(),flush=True)
+
+if __name__=='__main__':main()
